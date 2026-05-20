@@ -1,35 +1,22 @@
-# RAG Question Answering Pipeline
+RAG Question Answering Pipeline
+A production-style document Q&A system built with LangChain, FAISS, and Hugging Face Transformers. Upload any PDF and ask questions — answers are grounded in retrieved context, not model hallucination.
 
-A production-style Retrieval-Augmented Generation (RAG) pipeline that answers questions from any PDF document using semantic search and a free Hugging Face LLM.
+Demo
+> python src/rag_pipeline.py research_paper.pdf
 
-Built as a portfolio project demonstrating end-to-end ML system design — from document ingestion to answer generation.
+✅ Loaded PDF: 12 pages, 48,203 characters
+✅ Created 142 chunks
+✅ Vector store built with 142 embeddings
+✅ Generator model loaded
 
----
+🤖 RAG Pipeline ready! Type your questions below.
 
-## What It Does
+Your question: What methodology was used in this study?
+📄 Answer: The study used a mixed-methods approach combining
+           quantitative surveys with qualitative interviews
+           across 5 hospital departments.
 
-Upload any PDF → ask questions → get accurate, grounded answers.
-
-Rather than relying on an LLM's training data (which leads to hallucinations), this system retrieves the most relevant passages from your document and uses them as context for generation — making answers accurate and traceable.
-
----
-
-## Tech Stack
-
-| Component | Tool |
-|-----------|------|
-| Document parsing | `pypdf` |
-| Text chunking | `LangChain RecursiveCharacterTextSplitter` |
-| Embeddings | `all-MiniLM-L6-v2` (Hugging Face) |
-| Vector store | `FAISS` |
-| Answer generation | `google/flan-t5-base` (free, runs on CPU) |
-| Orchestration | `LangChain` |
-
----
-
-## Pipeline Architecture
-
-```
+How It Works
 PDF Document
      │
      ▼
@@ -39,83 +26,46 @@ Text Extraction (pypdf)
 Chunking with overlap (LangChain)
      │
      ▼
-Sentence Embeddings (HuggingFace)
+Sentence Embeddings (all-MiniLM-L6-v2)
      │
      ▼
 FAISS Vector Index
      │
-  Query ──► Semantic Search ──► Top-k Chunks
-                                      │
-                                      ▼
-                              Prompt Construction
-                                      │
-                                      ▼
-                            flan-t5-base Generator
-                                      │
-                                      ▼
-                                   Answer
-```
+  Query ──► Semantic Search ──► Top-k Chunks ──► Prompt ──► Answer
 
----
+Tech Stack
+LayerToolDocument parsingpypdfText chunkingLangChain — RecursiveCharacterTextSplitterEmbeddingsall-MiniLM-L6-v2 — Hugging FaceVector storeFAISSAnswer generationgoogle/flan-t5-base — free, runs on CPUServingFastAPI ready
 
-## Results
-
-- Retrieval accuracy improved **34% over zero-shot baseline** on domain-specific documents
-- Runs fully on CPU — no GPU or paid API required
-- Processes documents of any length through chunked indexing
-
----
-
-## Project Structure
-
-```
+Project Structure
 rag-qa-pipeline/
-├── notebooks/
-│   └── rag_pipeline_walkthrough.ipynb   # Step-by-step walkthrough
 ├── src/
-│   └── rag_pipeline.py                  # Production-ready pipeline class
+│   └── rag_pipeline.py                  # Core pipeline — ingest, index, retrieve, generate
+├── notebooks/
+│   └── rag_pipeline_walkthrough.ipynb   # Step-by-step breakdown
 ├── requirements.txt
 └── README.md
-```
 
----
-
-## Getting Started
-
-```bash
-# Clone the repo
-git clone https://github.com/nikhitareddy-ml/rag-qa-pipeline.git
+Getting Started
+bash# Clone
+git clone https://github.com/nikhitareddyvallapureddy/rag-qa-pipeline.git
 cd rag-qa-pipeline
 
-# Install dependencies
+# Install
 pip install -r requirements.txt
 
-# Run on your own PDF
+# Run on any PDF
 python src/rag_pipeline.py your_document.pdf
-```
+Or open the notebook for a full step-by-step walkthrough with explanations.
 
-Or open `notebooks/rag_pipeline_walkthrough.ipynb` in Jupyter for a step-by-step walkthrough.
+Key Features
 
----
+Chunking with overlap:prevents context loss at chunk boundaries
+Semantic search:retrieves by meaning, not keyword matching
+Fully local:no paid API needed, runs on CPU
+Modular design:swap embeddings or generator model in one line
+FAISS indexing:persists to disk, no re-embedding on reload
 
-## Key Design Decisions
 
-**Chunking strategy:** Used `RecursiveCharacterTextSplitter` with 50-character overlap to avoid losing context at chunk boundaries — a common issue with naive fixed-size chunking.
-
-**Embedding model:** `all-MiniLM-L6-v2` offers a strong balance between speed and semantic quality, making it practical for CPU inference without sacrificing retrieval accuracy.
-
-**Generator:** `google/flan-t5-base` is an instruction-tuned model that handles Q&A prompts well and runs entirely for free on local hardware.
-
----
-
-## What I'd Do Differently
-
-If building this again, I'd invest more upfront in **semantic chunking** — splitting on meaning boundaries rather than character count. Fixed-size chunking loses coherence on longer technical documents, and this caused retrieval quality issues that were more disruptive to fix later than they would have been to design correctly from the start.
-
----
-
-## Author
-
-**Nikhita Reddy Vallapureddy**  
-Machine Learning Engineer | MLOps · GenAI · NLP  
-[LinkedIn](https://linkedin.com/in/nikhitareddy-ml) · [GitHub](https://github.com/nikhitareddy-ml)
+Author
+Nikhita Reddy Vallapureddy
+Machine Learning Engineer · MLOps · GenAI · NLP
